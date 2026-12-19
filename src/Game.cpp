@@ -1,62 +1,62 @@
 #include <iostream>
-#include <ctime>
-using namespace std;
+#include <limits>
+#include <random>
 
-void Printintroduction(int Difficulty)
+void PrintIntroduction(int difficulty)
 {
-    cout << "\nThe game starts for level "<< Difficulty;
-    cout << "\nFind 3 numbers...\n";
+    std::cout << "\nThe game starts for level " << difficulty
+              << "\nFind three numbers.\n";
 }
 
-bool Playgame(int Difficulty)
+bool PlayGame(int difficulty, std::mt19937& generator)
 {
-    Printintroduction(Difficulty);
+    PrintIntroduction(difficulty);
 
-    const int CodeA=rand() % Difficulty+Difficulty;
-    const int CodeB=rand() % Difficulty+Difficulty;
-    const int CodeC=rand() % Difficulty+Difficulty;
-    const int CodeSum=CodeA+CodeB+CodeC;
-    const int CodeProduct=CodeA*CodeB*CodeC;
-    cout <<"The sum of the numbers: " << CodeSum << endl;
-    cout << "The product of the numbers: " << CodeProduct << endl;
+    std::uniform_int_distribution<int> number(1, difficulty + 1);
+    const int codeA = number(generator);
+    const int codeB = number(generator);
+    const int codeC = number(generator);
+    const int codeSum = codeA + codeB + codeC;
+    const int codeProduct = codeA * codeB * codeC;
 
-    int GuessA, GuessB, GuessC;
-    cin >> GuessA;
-    cin >> GuessB;
-    cin >> GuessC;
-    cout << "You have entered: " << GuessA  << GuessB  << GuessC;
+    std::cout << "The sum of the numbers: " << codeSum << '\n'
+              << "The product of the numbers: " << codeProduct << '\n'
+              << "Enter your three guesses, separated by spaces: ";
 
-    int GuessSum, GuessProduct;
-    GuessSum=GuessA+GuessB+GuessC;
-    GuessProduct=GuessA*GuessB*GuessC;
-
-    if (GuessSum==CodeSum && GuessProduct==CodeProduct) 
-    {
-        cout << "\nYou win!\n";
-        return true;
-    }    
-    else
-    {
-        cout << "\nYou lose!\n";
+    int guessA, guessB, guessC;
+    if (!(std::cin >> guessA >> guessB >> guessC)) {
+        if (std::cin.eof()) return false;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter three whole numbers.\n";
         return false;
-    }    
+    }
+
+    const bool correct = guessA + guessB + guessC == codeSum
+                      && guessA * guessB * guessC == codeProduct;
+    if (correct) {
+        std::cout << "You win!\n";
+    } else {
+        std::cout << "You lose! The numbers were "
+                  << codeA << ", " << codeB << ", and " << codeC << ".\n";
+    }
+    return correct;
 }
 
 int main()
 {
-    srand(time(NULL)); // Create new random sequence based on time of day
-    int LevelDifficulty=1;
-    const int MaxLevel=3;
-    while(LevelDifficulty <= MaxLevel)
-    {
-        bool blevelcompeleted=Playgame(LevelDifficulty);
-        cin.clear();
-        cin.ignore();
+    std::random_device seed;
+    std::mt19937 generator(seed());
+    const int maxLevel = 3;
 
-        if (blevelcompeleted){
-            ++LevelDifficulty;
+    for (int level = 1; level <= maxLevel; ) {
+        if (std::cin.eof()) {
+            std::cout << "\nInput ended. Goodbye.\n";
+            return 0;
         }
+        if (PlayGame(level, generator)) ++level;
     }
-    cout << "Game completed!!!\n";    
+
+    std::cout << "Game completed!\n";
     return 0;
 }
